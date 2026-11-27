@@ -97,7 +97,6 @@ public class Murdoku {
     // Muestra el tablero con los elementos, personajes y zonas
     public static void mostrarTablero() {
 
-        // Mostrar los números de las columnas
         System.out.print("  ");
 
         for (int columna = 0; columna < TAM; columna++) {
@@ -106,16 +105,12 @@ public class Murdoku {
 
         System.out.println();
 
-        // Recorrer las filas del tablero
         for (int fila = 0; fila < TAM; fila++) {
 
-            // Mostrar el número de la fila
             System.out.print((fila + 1) + " ");
 
-            // Recorrer las columnas del tablero
             for (int columna = 0; columna < TAM; columna++) {
 
-                // Obtener el color de la zona de la casilla
                 String color = colorZona(zonas[fila][columna]);
 
                 // Comprobar si hay un personaje en la casilla
@@ -127,7 +122,6 @@ public class Murdoku {
 
                 } else {
 
-                    // Mostrar el elemento con el color de su zona
                     System.out.print(color
                             + simboloElemento(elementos[fila][columna])
                             + " " + "\u001B[0m");
@@ -138,7 +132,7 @@ public class Murdoku {
         }
     }
 
-    // Devuelve el color correspondiente a cada zona
+    // Color correspondiente a cada zona
     public static String colorZona(int zona) {
 
         switch (zona) {
@@ -160,18 +154,48 @@ public class Murdoku {
         }
     }
 
-    //Controlar la entrada de usuarios 
-    
-    public static void entradaUsuarios() {
+    // Lee un número entero y comprueba que la entrada sea válida
+    public static int leerEntero() {
 
-    
+        String entrada;
+        boolean valido;
 
+        do {
+            entrada = teclado.next();
+            valido = true;
 
+            for (int i = 0; i < entrada.length(); i++) {
 
+                // Comprobar si el carácter no es un número
+                if (entrada.charAt(i) < '0' || entrada.charAt(i) > '9') {
+                    valido = false;
+                }
+            }
+            if (!valido) {
+                System.out.println("Error. Introduce un número entero positivo o cero");
+            }
 
+        } while (!valido);
+
+        // Convertir la cadena en un número entero
+        return Integer.parseInt(entrada);
     }
 
+    // Lee la letra del personaje introducida por el usuario
+    public static char leerPersonaje() {
 
+        String entrada = teclado.next();
 
-    
+        // Comprobar que solo se introduce un carácter
+        while (entrada.length() != 1) {
+
+            System.out.println("Error. Introduce una sola letra.");
+
+            entrada = teclado.next();
+        }
+
+        // Convertir el carácter a mayúscula y devolverlo
+        return entrada.toUpperCase().charAt(0);
+    }
+
 }
