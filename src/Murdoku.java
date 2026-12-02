@@ -2,107 +2,258 @@ import java.util.Scanner;
 
 public class Murdoku {
 
-    static final int TAM = 7;
+        static final int TAM = 7;
 
-    // Identificadores de las zonas
-    static final int PICNIC = 1;
-    static final int JARDIN = 2;
-    static final int ESTANQUE = 3;
-    static final int CENADOR = 4;
+        // Identificadores de las zonas
+        static final int PICNIC = 1;
+        static final int JARDIN = 2;
+        static final int ESTANQUE = 3;
+        static final int CENADOR = 4;
 
-    // Identificadores de los elementos
-    static final int VACIO = 0;
-    static final int SILLA = 1;
-    static final int ALFOMBRA = 2;
-    static final int ARBOL = 3;
-    static final int FLORES = 4;
-    static final int PIEDRA = 5;
-    static final int MESA = 6;
+        // Identificadores de los elementos
+        static final int VACIO = 0;
+        static final int SILLA = 1;
+        static final int ALFOMBRA = 2;
+        static final int ARBOL = 3;
+        static final int FLORES = 4;
+        static final int PIEDRA = 5;
+        static final int MESA = 6;
 
-    static Scanner teclado = new Scanner(System.in);
+        static Scanner teclado = new Scanner(System.in);
 
-    // Tablero donde se colocan los personajes
-    static char[][] tablero = new char[TAM][TAM];
+        // Tablero donde se colocan los personajes
+        static char[][] tablero = new char[TAM][TAM];
 
-    // Elementos fijos del escenario
-    static int[][] elementos = {
-        {0, 1, 1, 0, 4, 0, 4},
-        {3, 2, 2, 0, 0, 0, 4},
-        {0, 0, 0, 0, 0, 0, 0},
-        {0, 0, 0, 5, 0, 0, 3},
-        {1, 0, 0, 0, 0, 0, 1},
-        {0, 0, 0, 0, 0, 0, 1},
-        {2, 2, 1, 0, 1, 6, 0}
-    };
+        // Elementos fijos del escenario
+        static int[][] elementos = {
+                        { 0, 1, 1, 0, 4, 0, 4 },
+                        { 3, 2, 2, 0, 0, 0, 4 },
+                        { 0, 0, 0, 0, 0, 0, 0 },
+                        { 0, 0, 0, 5, 0, 0, 3 },
+                        { 1, 0, 0, 0, 0, 0, 1 },
+                        { 0, 0, 0, 0, 0, 0, 1 },
+                        { 2, 2, 1, 0, 1, 6, 0 }
+        };
 
-    // Zona a la que pertenece cada casilla
-    static int[][] zonas = {
-        {1, 1, 1, 1, 2, 2, 2},
-        {1, 1, 1, 1, 2, 2, 2},
-        {1, 1, 3, 3, 2, 2, 2},
-        {1, 1, 3, 3, 3, 2, 2},
-        {1, 1, 3, 3, 4, 4, 4},
-        {1, 1, 1, 3, 4, 4, 4},
-        {1, 1, 1, 1, 4, 4, 4}
-    };
+        // Zona a la que pertenece cada casilla
+        static int[][] zonas = {
+                        { 1, 1, 1, 1, 2, 2, 2 },
+                        { 1, 1, 1, 1, 2, 2, 2 },
+                        { 1, 1, 3, 3, 2, 2, 2 },
+                        { 1, 1, 3, 3, 3, 2, 2 },
+                        { 1, 1, 3, 3, 4, 4, 4 },
+                        { 1, 1, 1, 3, 4, 4, 4 },
+                        { 1, 1, 1, 1, 4, 4, 4 }
+        };
 
-    // Datos de los personajes
-    static String[] nombres = {
-        "Avery", "Bruno", "Christian",
-        "Daphne", "Ethan", "Fabian", "Vicky"
-    };
+        // Datos de los personajes
+        static String[] nombres = {
+                        "Avery", "Bruno", "Christian",
+                        "Daphne", "Ethan", "Fabian", "Vicky"
+        };
 
-    static char[] letras = {
-        'A', 'B', 'C', 'D', 'E', 'F', 'V'
-    };
+        static char[] letras = {
+                        'A', 'B', 'C', 'D', 'E', 'F', 'V'
+        };
 
-    // Indica qué personajes ya están colocados
-    static boolean[] colocados = new boolean[7];
+        // Indica qué personajes ya están colocados
+        static boolean[] colocados = new boolean[7];
 
+        public static void main(String[] args) {
+                pistas();
+                leerEntero();
+                leerPersonaje();
+        }
 
-    public static void main(String[] args) {
+        // Devuelve el símbolo correspondiente a un elemento
+        public static char simboloElemento(int elemento) {
 
-    }
+                switch (elemento) {
 
-    // Devuelve el símbolo correspondiente a un elemento
-    public static char simboloElemento(int elemento) {
+                        case SILLA:
+                                return 'S';
 
-        switch (elemento) {
+                        case ALFOMBRA:
+                                return '=';
 
-            case SILLA:
-                return 'S';
+                        case ARBOL:
+                                return 'T';
 
-            case ALFOMBRA:
-                return '=';
+                        case FLORES:
+                                return '*';
 
-            case ARBOL:
-                return 'T';
+                        case PIEDRA:
+                                return 'P';
 
-            case FLORES:
-                return '*';
+                        case MESA:
+                                return 'M';
 
-            case PIEDRA:
-                return 'P';
+                        default:
+                                return '.';
 
-            case MESA:
-                return 'M';
-
-            default:
-                return '.';
+                }
 
         }
 
-    }
+        // Comprueba si una casilla puede ser ocupada
+        public static boolean esTransitable(int fila, int columna) {
 
-    // Comprueba si una casilla puede ser ocupada
-    public static boolean esTransitable(int fila, int columna) {
+                int elemento = elementos[fila][columna];
 
-        int elemento = elementos[fila][columna];
+                return elemento == VACIO
+                                || elemento == SILLA
+                                || elemento == ALFOMBRA;
 
-        return elemento == VACIO
-            || elemento == SILLA
-            || elemento == ALFOMBRA;
+        }
 
-    }
+        /* Reglas generelas */
+
+        /* Comprobar que la casilla este dentro del tablero */
+        public static void coordenadasValidas() {
+
+        }
+
+        /* Pistas de los distintos personajes */
+
+        public static void pistas() {
+
+                // Reinicio de colores
+                String RESET = "\u001B[0m";
+                String NEGRO_TEXTO = "\u001B[30m";
+                String BLANCO = "\u001B[97m";
+
+                String F_ROJO = "\u001B[41m";
+                String F_VERDE = "\u001B[42m";
+                String F_AMARILLO = "\u001B[43m";
+                String F_AZUL = "\u001B[44m";
+                String F_MORADO = "\u001B[45m";
+                String F_CYAN = "\u001B[46m";
+                String F_GRIS = "\u001B[100m";
+
+                // Combinación de texto negro + fondo para las líneas con texto
+                String ROJO = NEGRO_TEXTO + F_ROJO;
+                String VERDE = NEGRO_TEXTO + F_VERDE;
+                String AMARILLO = NEGRO_TEXTO + F_AMARILLO;
+                String AZUL = NEGRO_TEXTO + F_AZUL;
+                String MORADO = NEGRO_TEXTO + F_MORADO;
+                String CYAN = NEGRO_TEXTO + F_CYAN;
+                String GRIS = NEGRO_TEXTO + F_GRIS;
+
+                // TITULO
+                System.out.println("\n");
+                System.out.println(BLANCO + "============================== PISTAS =============================="
+                                + RESET);
+                System.out.println();
+
+                // PRIMERA FILA
+
+                System.out.println(
+                                F_ROJO + "                      " + RESET + " " +
+                                                F_VERDE + "                      " + RESET + " " +
+                                                F_AMARILLO + "                      " + RESET);
+
+                System.out.println(
+                                ROJO + "      AVERY (A)       " + RESET + " " +
+                                                VERDE + "      BRUNO (B)       " + RESET + " " +
+                                                AMARILLO + "    CHRISTIAN (C)     " + RESET);
+
+                System.out.println(
+                                ROJO + "                      " + RESET + " " +
+                                                VERDE + "                      " + RESET + " " +
+                                                AMARILLO + "                      " + RESET);
+
+                System.out.println(
+                                ROJO + "     Estaba sobre     " + RESET + " " +
+                                                VERDE + "    Estaba sentado    " + RESET + " " +
+                                                AMARILLO + "     Estaba en la     " + RESET);
+
+                System.out.println(
+                                ROJO + "     una alfombra     " + RESET + " " +
+                                                VERDE + "     en una silla     " + RESET + " " +
+                                                AMARILLO + "    Zona de picnic    " + RESET);
+
+                System.out.println(
+                                ROJO + "                      " + RESET + " " +
+                                                VERDE + "     el Cenador       " + RESET + " " +
+                                                AMARILLO + "                      " + RESET);
+
+                System.out.println(
+                                F_ROJO + "                      " + RESET + " " +
+                                                F_VERDE + "                      " + RESET + " " +
+                                                F_AMARILLO + "                      " + RESET);
+
+                // SEGUNDA FILA
+
+                System.out.println();
+
+                System.out.println(
+                                F_AZUL + "                      " + RESET + " " +
+                                                F_MORADO + "                      " + RESET + " " +
+                                                F_CYAN + "                      " + RESET);
+
+                System.out.println(
+                                AZUL + "      DAPHNE (D)      " + RESET + " " +
+                                                MORADO + "       ETHAN (E)      " + RESET + " " +
+                                                CYAN + "      FABIAN (F)      " + RESET);
+
+                System.out.println(
+                                AZUL + "                      " + RESET + " " +
+                                                MORADO + "                      " + RESET + " " +
+                                                CYAN + "                      " + RESET);
+
+                System.out.println(
+                                AZUL + "    Estaba junto a    " + RESET + " " +
+                                                MORADO + "    Estaba sentado    " + RESET + " " +
+                                                CYAN + "     Estaba en el     " + RESET);
+
+                System.out.println(
+                                AZUL + "     unas flores      " + RESET + " " +
+                                                MORADO + "     en una silla     " + RESET + " " +
+                                                CYAN + "      Estanque        " + RESET);
+
+                System.out.println(
+                                AZUL + "   y junto a un árbol " + RESET + " " +
+                                                MORADO + "                      " + RESET + " " +
+                                                CYAN + "    Norte de Ethan    " + RESET);
+
+                System.out.println(
+                                F_AZUL + "                      " + RESET + " " +
+                                                F_MORADO + "                      " + RESET + " " +
+                                                F_CYAN + "                      " + RESET);
+
+                // VICKY: VICTIMA CENTRADA
+
+                System.out.println("\n\n");
+
+                System.out.println(
+                                "                      " +
+                                                F_GRIS + "                      " + RESET);
+
+                System.out.println(
+                                "                      " +
+                                                GRIS + "       VICKY (V)      " + RESET);
+
+                System.out.println(
+                                "                      " +
+                                                GRIS + "                      " + RESET);
+
+                System.out.println(
+                                "                      " +
+                                                GRIS + "    Era la víctima    " + RESET);
+
+                System.out.println(
+                                "                      " +
+                                                GRIS + "     Estaba sola      " + RESET);
+
+                System.out.println(
+                                "                      " +
+                                                GRIS + "    El asesino...     " + RESET);
+
+                System.out.println(
+                                "                      " +
+                                                F_GRIS + "                      " + RESET);
+
+                System.out.println();
+        }
 
 }
