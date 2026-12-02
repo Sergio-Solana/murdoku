@@ -61,8 +61,6 @@ public class Murdoku {
 
         public static void main(String[] args) {
                 pistas();
-                leerEntero();
-                leerPersonaje();
         }
 
         // Devuelve el símbolo correspondiente a un elemento
