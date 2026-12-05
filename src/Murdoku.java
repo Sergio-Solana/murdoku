@@ -254,4 +254,162 @@ public class Murdoku {
                 System.out.println();
         }
 
+        // Devuelve el indice del personaje en el array letras, o -1 si no existe
+        public static int buscarPersonaje(char letra) {
+                letra = Character.toUpperCase(letra);
+                for (int i = 0; i < letras.length; i++) {
+                        if (letras[i] == letra) {
+                                return i;
+                        }
+                }
+                return -1;
+        }
+
+        // Comprueba que fila y columna (indices 0-6) estan dentro del tablero
+        public static boolean coordenadasValidas(int fila, int columna) {
+                return fila >= 0 && fila < TAM && columna >= 0 && columna < TAM;
+        }
+
+        // True si no hay ningun personaje en la fila
+        public static boolean filaLibre(int fila) {
+                for (int c = 0; c < TAM; c++) {
+                        if (tablero[fila][c] != ' ') {
+                                return false;
+                        }
+                }
+                return true;
+        }
+
+        // True si no hay ningun personaje en la columna
+        public static boolean columnaLibre(int columna) {
+                for (int f = 0; f < TAM; f++) {
+                        if (tablero[f][columna] != ' ') {
+                                return false;
+                        }
+                }
+                return true;
+        }
+
+        // True si arriba, abajo, izquierda o derecha hay ese elemento
+        // y esa casilla esta en la misma zona (sin diagonales)
+        public static boolean elementoAdyacente(int fila, int columna, int elemento) {
+                int[] df = { -1, 1, 0, 0 };
+                int[] dc = { 0, 0, -1, 1 };
+
+                for (int i = 0; i < 4; i++) {
+                        int nf = fila + df[i];
+                        int nc = columna + dc[i];
+
+                        if (coordenadasValidas(nf, nc)
+                                        && elementos[nf][nc] == elemento
+                                        && zonas[nf][nc] == zonas[fila][columna]) {
+                                return true;
+                        }
+                }
+                return false;
+        }
+
+        // Busca donde esta colocado un personaje. Devuelve {fila, columna}
+        // o null si no esta en el tablero. (Metodo auxiliar)
+        public static int[] buscarPosicion(char letra) {
+                for (int f = 0; f < TAM; f++) {
+                        for (int c = 0; c < TAM; c++) {
+                                if (tablero[f][c] == letra) {
+                                        return new int[] { f, c };
+                                }
+                        }
+                }
+                return null;
+        }
+
+        // Fabian debe estar al norte de Ethan (fila menor).
+        public static boolean comprobarFabianEthan(char letra, int fila) {
+                int iEthan = buscarPersonaje('E');
+                int iFabian = buscarPersonaje('F');
+
+                if (letra == 'F' && colocados[iEthan]) {
+                        int[] posEthan = buscarPosicion('E');
+                        return fila < posEthan[0];
+                }
+                if (letra == 'E' && colocados[iFabian]) {
+                        int[] posFabian = buscarPosicion('F');
+                        return posFabian[0] < fila;
+                }
+                return true;
+        }
+
+        // Valida la pista individual del personaje en la casilla (fila, columna)
+        public static boolean comprobarPista(char letra, int fila, int columna) {
+                switch (letra) {
+
+                        case 'A':
+                                return elementos[fila][columna] == ALFOMBRA;
+
+                        case 'B':
+                                return elementos[fila][columna] == SILLA
+                                                && zonas[fila][columna] == CENADOR;
+
+                        case 'C':
+                                return zonas[fila][columna] == PICNIC;
+
+                        case 'D':
+                                return elementoAdyacente(fila, columna, FLORES)
+                                                && elementoAdyacente(fila, columna, ARBOL);
+
+                        case 'E':
+                                return elementos[fila][columna] == SILLA
+                                                && comprobarFabianEthan('E', fila);
+
+                        case 'F':
+                                return zonas[fila][columna] == ESTANQUE
+                                                && comprobarFabianEthan('F', fila);
+
+                        case 'V':
+                                // La pista de Vicky se comprueba al final, en resolverCaso()
+                                return true;
+
+                        default:
+                                return false;
+                }
+        }
+
+        // Reune todas las validaciones. Recibe las coordenadas del usuario (1-7).
+        // Devuelve null si el movimiento es valido o un texto con el motivo.
+        public static String validarMovimiento(char letra, int fila, int columna) {
+
+                int indice = buscarPersonaje(letra);
+                if (indice == -1) {
+                        return "Ese personaje no existe.";
+                }
+                letra = letras[indice];
+
+                if (colocados[indice]) {
+                        return nombres[indice] + " ya esta colocado.";
+                }
+
+                // Pasar de coordenadas 1-7 a indices 0-6
+                int f = fila - 1;
+                int c = columna - 1;
+
+                if (!coordenadasValidas(f, c)) {
+                        return "Coordenadas fuera del tablero (deben estar entre 1 y 7).";
+                }
+                if (!esTransitable(f, c)) {
+                        return "La casilla no es transitable.";
+                }
+                if (tablero[f][c] != ' ') {
+                        return "La casilla ya esta ocupada por otro personaje.";
+                }
+                if (!filaLibre(f)) {
+                        return "Ya hay otro personaje en esa fila.";
+                }
+                if (!columnaLibre(c)) {
+                        return "Ya hay otro personaje en esa columna.";
+                }
+                if (!comprobarPista(letra, f, c)) {
+                        return "No se cumple la pista de " + nombres[indice] + ".";
+                }
+
+                return null; // todo correcto
+        }
 }
