@@ -412,4 +412,103 @@ public class Murdoku {
 
                 return null; // todo correcto
         }
+         // True si los siete personajes estan colocados
+        public static boolean todosColocados() {
+                for (int i = 0; i < colocados.length; i++) {
+                        if (!colocados[i]) {
+                                return false;
+                        }
+                }
+                return true;
+        }
+
+        // Devuelve la letra del asesino: el unico personaje (aparte de Vicky)
+        // que esta en la misma zona que ella. Si no hay exactamente uno, ' '.
+        public static char identificarAsesino() {
+                int[] posVicky = buscarPosicion('V');
+                if (posVicky == null) {
+                        return ' ';
+                }
+
+                int zonaVicky = zonas[posVicky[0]][posVicky[1]];
+                int cuantos = 0;
+                char asesino = ' ';
+
+                for (int i = 0; i < letras.length; i++) {
+                        if (letras[i] != 'V' && colocados[i]) {
+                                int[] pos = buscarPosicion(letras[i]);
+                                if (zonas[pos[0]][pos[1]] == zonaVicky) {
+                                        cuantos++;
+                                        asesino = letras[i];
+                                }
+                        }
+                }
+
+                if (cuantos == 1) {
+                        return asesino;
+                }
+                return ' ';
+        }
+
+        // Comprueba la solucion final. Devuelve true si el caso esta resuelto.
+        public static boolean resolverCaso() {
+
+                if (!todosColocados()) {
+                        System.out.println("Aun faltan personajes por colocar.");
+                        return false;
+                }
+
+                for (int i = 0; i < letras.length; i++) {
+                        int[] pos = buscarPosicion(letras[i]);
+                        if (!comprobarPista(letras[i], pos[0], pos[1])) {
+                                System.out.println("No se cumple la pista de " + nombres[i] + ".");
+                                return false;
+                        }
+                }
+
+                char asesino = identificarAsesino();
+                if (asesino == ' ') {
+                        System.out.println("Vicky no esta sola con exactamente otro personaje.");
+                        return false;
+                }
+
+                System.out.println("CASO RESUELTO. El asesino es "
+                                + nombres[buscarPersonaje(asesino)] + ".");
+                return true;
+        }
+
+        // ===================== PRUEBA (solo para comprobar) =====================
+        // Normalmente esta parte la hace la Persona 1 (menu, mostrar tablero...).
+
+        public static void mostrarTablero() {
+                System.out.println("   1 2 3 4 5 6 7");
+                for (int f = 0; f < TAM; f++) {
+                        System.out.print((f + 1) + "  ");
+                        for (int c = 0; c < TAM; c++) {
+                                char simbolo;
+                                if (tablero[f][c] != ' ') {
+                                        simbolo = tablero[f][c];
+                                } else if (elementos[f][c] != VACIO) {
+                                        simbolo = simboloElemento(elementos[f][c]);
+                                } else if (!filaLibre(f) || !columnaLibre(c)) {
+                                        simbolo = 'X';
+                                } else {
+                                        simbolo = '.';
+                                }
+                                System.out.print(simbolo + " ");
+                        }
+                        System.out.println();
+                }
+        }
+
+        public static void colocar(char letra, int fila, int columna) {
+                String error = validarMovimiento(letra, fila, columna);
+                if (error != null) {
+                        System.out.println("Movimiento rechazado: " + error);
+                        return;
+                }
+                int i = buscarPersonaje(letra);
+                tablero[fila - 1][columna - 1] = letras[i];
+                colocados[i] = true;
+        }
 }
