@@ -256,4 +256,38 @@ public class Murdoku {
         System.out.print("Selecciona una opción: ");
     }
 
+    // Elimina un personaje del tablero
+    public static void eliminarPersonaje() {
+
+        System.out.print("Introduce la letra del personaje que quieres eliminar: ");
+        char letra = leerPersonaje();
+
+        // Recorrer las filas del tablero
+        for (int fila = 0; fila < TAM; fila++) {
+
+            // Recorrer las columnas del tablero
+            for (int columna = 0; columna < TAM; columna++) {
+
+                // Comprobar si encontramos al personaje
+                if (tablero[fila][columna] == letra) {
+
+                    // Eliminar el personaje del tablero
+                    tablero[fila][columna] = '\0';
+
+                    // Actualizar el array de personajes colocados
+                    for (int i = 0; i < letras.length; i++) {
+
+                        if (letras[i] == letra) {
+                            colocados[i] = false;
+                        }
+                    }
+
+                    System.out.println("Personaje eliminado correctamente.");
+                    return;
+                }
+            }
+        }
+
+        System.out.println("Error. El personaje no está colocado o no existe.");
+    }
 }
