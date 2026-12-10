@@ -94,50 +94,51 @@ public class Murdoku {
 
     }
 
-  // Muestra el tablero con los elementos, personajes y zonas
-public static void mostrarTablero() {
+    // Muestra el tablero con los elementos, personajes y zonas
+    public static void mostrarTablero() {
 
-    System.out.print("  ");
-
-    for (int columna = 0; columna < TAM; columna++) {
-        System.out.print((columna + 1) + " ");
-    }
-
-    System.out.println();
-
-    for (int fila = 0; fila < TAM; fila++) {
-
-        System.out.print((fila + 1) + " ");
+        System.out.print("  ");
 
         for (int columna = 0; columna < TAM; columna++) {
-
-            String color = colorZona(zonas[fila][columna]);
-
-            // Comprobar si hay un personaje en la casilla
-            if (tablero[fila][columna] != '\0') {
-
-                System.out.print(color
-                        + tablero[fila][columna]
-                        + " " + "\u001B[0m");
-
-            // Comprobar si la casilla está vacía y descartada
-            } else if (elementos[fila][columna] == VACIO
-                    && casillaDescartada(fila, columna)) {
-
-                System.out.print(color
-                        + "X " + "\u001B[0m");
-
-            } else {
-
-                System.out.print(color
-                        + simboloElemento(elementos[fila][columna])
-                        + " " + "\u001B[0m");
-            }
+            System.out.print((columna + 1) + " ");
         }
 
         System.out.println();
+
+        for (int fila = 0; fila < TAM; fila++) {
+
+            System.out.print((fila + 1) + " ");
+
+            for (int columna = 0; columna < TAM; columna++) {
+
+                String color = colorZona(zonas[fila][columna]);
+
+                // Comprobar si hay un personaje en la casilla
+                if (tablero[fila][columna] != '\0') {
+
+                    System.out.print(color
+                            + tablero[fila][columna]
+                            + " " + "\u001B[0m");
+
+                    // Comprobar si la casilla está vacía y descartada
+                } else if (elementos[fila][columna] == VACIO
+                        && casillaDescartada(fila, columna)) {
+
+                    System.out.print(color
+                            + "X " + "\u001B[0m");
+
+                } else {
+
+                    System.out.print(color
+                            + simboloElemento(elementos[fila][columna])
+                            + " " + "\u001B[0m");
+                }
+            }
+
+            System.out.println();
+        }
     }
-}
+
     // Color correspondiente a cada zona
     public static String colorZona(int zona) {
 
@@ -225,5 +226,21 @@ public static void mostrarTablero() {
 
         // No hay personajes en la fila ni en la columna
         return false;
+    }
+
+    // Muestra los personajes que todavía no están colocados
+    public static void mostrarPersonajesPendientes() {
+
+        System.out.println("Personajes pendientes:");
+
+        // Recorrer el array de personajes
+        for (int i = 0; i < nombres.length; i++) {
+
+            // Comprobar si el personaje no está colocado
+            if (!colocados[i]) {
+
+                System.out.println(letras[i] + " - " + nombres[i]);
+            }
+        }
     }
 }
