@@ -55,12 +55,58 @@ public class Murdoku {
         static char[] letras = {
                         'A', 'B', 'C', 'D', 'E', 'F', 'V'
         };
-
+        static String[] textoPistas = {
+                        "Estaba sobre una alfombra.",
+                        "Estaba sentado en una silla en el Cenador.",
+                        "Estaba en la Zona de picnic.",
+                        "Estaba junto a unas flores y junto a un arbol.",
+                        "Estaba sentado en una silla.",
+                        "Estaba en el Estanque. Estaba al norte de Ethan.",
+                        "Era la victima. Estaba sola con el asesino."
+        };
         // Indica qué personajes ya están colocados
         static boolean[] colocados = new boolean[7];
 
         public static void main(String[] args) {
-                pistas();
+                inicializarTablero();
+
+                boolean terminado = false;
+                while (!terminado) {
+                        mostrarTablero();
+                        System.out.println();
+                        mostrarPendientes();
+                        mostrarMenu();
+                        System.out.print("Elige una opcion (0-4): ");
+                        String op = teclado.next();
+
+                        if (op.equals("1")) {
+                                mostrarPistasPendientes();
+                                char letra = leerLetra("Letra del personaje (A, B, C, D, E, F o V): ");
+                                if (letra != ' ') {
+                                        int fila = leerNumero("Fila (1-7): ");
+                                        if (fila != -1) {
+                                                int columna = leerNumero("Columna (1-7): ");
+                                                if (columna != -1) {
+                                                        colocar(letra, fila, columna);
+                                                }
+                                        }
+                                }
+                        } else if (op.equals("2")) {
+                                char letra = leerLetra("Letra del personaje a quitar: ");
+                                if (letra != ' ') {
+                                        quitar(letra);
+                                }
+                        } else if (op.equals("3")) {
+                                terminado = resolverCaso();
+                        } else if (op.equals("4")) {
+                                pistas();
+                        } else if (op.equals("0")) {
+                                System.out.println("Has salido de la partida.");
+                                terminado = true;
+                        } else {
+                                System.out.println("Opcion no valida. Escribe un numero del 0 al 4.");
+                        }
+                }
         }
 
         // Devuelve el símbolo correspondiente a un elemento
@@ -101,13 +147,6 @@ public class Murdoku {
                 return elemento == VACIO
                                 || elemento == SILLA
                                 || elemento == ALFOMBRA;
-
-        }
-
-        /* Reglas generelas */
-
-        /* Comprobar que la casilla este dentro del tablero */
-        public static void coordenadasValidas() {
 
         }
 
@@ -245,13 +284,22 @@ public class Murdoku {
 
                 System.out.println(
                                 "                      " +
-                                                GRIS + "    El asesino...     " + RESET);
+                                                GRIS + "   con el asesino     " + RESET);
 
                 System.out.println(
                                 "                      " +
                                                 F_GRIS + "                      " + RESET);
 
                 System.out.println();
+        }
+
+        // Deja todas las casillas del tablero vacias (' ').
+        public static void inicializarTablero() {
+                for (int f = 0; f < TAM; f++) {
+                        for (int c = 0; c < TAM; c++) {
+                                tablero[f][c] = ' ';
+                        }
+                }
         }
 
         // Devuelve el indice del personaje en el array letras, o -1 si no existe
@@ -412,7 +460,8 @@ public class Murdoku {
 
                 return null; // todo correcto
         }
-         // True si los siete personajes estan colocados
+
+        // True si los siete personajes estan colocados
         public static boolean todosColocados() {
                 for (int i = 0; i < colocados.length; i++) {
                         if (!colocados[i]) {
@@ -477,10 +526,11 @@ public class Murdoku {
                 return true;
         }
 
-        // ===================== PRUEBA (solo para comprobar) =====================
-        // Normalmente esta parte la hace la Persona 1 (menu, mostrar tablero...).
+        // ===================== INTERFAZ (menu, tablero y entradas)
+        // =====================
 
         public static void mostrarTablero() {
+                System.out.println();
                 System.out.println("   1 2 3 4 5 6 7");
                 for (int f = 0; f < TAM; f++) {
                         System.out.print((f + 1) + "  ");
@@ -501,6 +551,68 @@ public class Murdoku {
                 }
         }
 
+        // Muestra los personajes que todavia no se han colocado
+        public static void mostrarPendientes() {
+                System.out.print("Personajes sin colocar: ");
+                boolean alguno = false;
+                for (int i = 0; i < letras.length; i++) {
+                        if (!colocados[i]) {
+                                System.out.print(nombres[i] + " (" + letras[i] + ")  ");
+                                alguno = true;
+                        }
+                }
+                if (!alguno) {
+                        System.out.print("ninguno");
+                }
+                System.out.println();
+        }
+
+        // Muestra la pista de cada personaje que todavia no esta colocado
+        public static void mostrarPistasPendientes() {
+                System.out.println();
+                System.out.println("----- PISTAS DE LOS PERSONAJES SIN COLOCAR -----");
+                for (int i = 0; i < letras.length; i++) {
+                        if (!colocados[i]) {
+                                System.out.println(letras[i] + " - " + nombres[i] + ": " + textoPistas[i]);
+                        }
+                }
+                System.out.println("------------------------------------------------");
+        }
+
+        public static void mostrarMenu() {
+                System.out.println();
+                System.out.println("--------------- MENU ---------------");
+                System.out.println("1) Colocar un personaje");
+                System.out.println("2) Quitar un personaje");
+                System.out.println("3) Resolver el caso");
+                System.out.println("4) Ver las pistas");
+                System.out.println("0) Salir");
+                System.out.println("------------------------------------");
+        }
+
+        // Pide una letra y comprueba que sea un unico caracter. Devuelve ' ' si no es
+        // valido
+        public static char leerLetra(String mensaje) {
+                System.out.print(mensaje);
+                String texto = teclado.next();
+                if (texto.length() != 1) {
+                        System.out.println("Error: debes escribir UNA sola letra.");
+                        return ' ';
+                }
+                return Character.toUpperCase(texto.charAt(0));
+        }
+
+        // Pide un numero entero. Devuelve -1 si lo escrito no es un numero
+        public static int leerNumero(String mensaje) {
+                System.out.print(mensaje);
+                if (!teclado.hasNextInt()) {
+                        teclado.next(); // descarta lo que no era un numero
+                        System.out.println("Error: debes escribir un numero.");
+                        return -1;
+                }
+                return teclado.nextInt();
+        }
+
         public static void colocar(char letra, int fila, int columna) {
                 String error = validarMovimiento(letra, fila, columna);
                 if (error != null) {
@@ -510,5 +622,19 @@ public class Murdoku {
                 int i = buscarPersonaje(letra);
                 tablero[fila - 1][columna - 1] = letras[i];
                 colocados[i] = true;
+                System.out.println(nombres[i] + " colocado en la fila " + fila + ", columna " + columna + ".");
         }
+
+        public static void quitar(char letra) {
+                int i = buscarPersonaje(letra);
+                if (i == -1 || !colocados[i]) {
+                        System.out.println("Ese personaje no esta en el tablero.");
+                        return;
+                }
+                int[] pos = buscarPosicion(letras[i]);
+                tablero[pos[0]][pos[1]] = ' ';
+                colocados[i] = false;
+                System.out.println(nombres[i] + " retirado del tablero.");
+        }
+
 }
