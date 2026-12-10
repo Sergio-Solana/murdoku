@@ -243,4 +243,17 @@ public class Murdoku {
             }
         }
     }
+
+    // Muestra las opciones del menú del juego
+    public static void mostrarMenu() {
+
+        System.out.println();
+        System.out.println("========== MENÚ MURDOKU ==========");
+        System.out.println("1. Colocar personaje");
+        System.out.println("2. Eliminar personaje");
+        System.out.println("3. Resolver el caso");
+        System.out.println("==================================");
+        System.out.print("Selecciona una opción: ");
+    }
+
 }
