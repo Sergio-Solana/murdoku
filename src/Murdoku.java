@@ -173,7 +173,6 @@ public class Murdoku {
 
             for (int i = 0; i < entrada.length(); i++) {
 
-                // Comprobar si el carácter no es un número
                 if (entrada.charAt(i) < '0' || entrada.charAt(i) > '9') {
                     valido = false;
                 }
@@ -184,7 +183,6 @@ public class Murdoku {
 
         } while (!valido);
 
-        // Convertir la cadena en un número entero
         return Integer.parseInt(entrada);
     }
 
@@ -193,7 +191,6 @@ public class Murdoku {
 
         String entrada = teclado.next();
 
-        // Comprobar que solo se introduce un carácter
         while (entrada.length() != 1) {
 
             System.out.println("Error. Introduce una sola letra.");
@@ -201,14 +198,12 @@ public class Murdoku {
             entrada = teclado.next();
         }
 
-        // Convertir el carácter a mayúscula y devolverlo
         return entrada.toUpperCase().charAt(0);
     }
 
     // Comprueba si una casilla está descartada
     public static boolean casillaDescartada(int fila, int columna) {
 
-        // Comprobar si hay algún personaje en la misma fila
         for (int i = 0; i < TAM; i++) {
 
             if (tablero[fila][i] != '\0') {
@@ -216,7 +211,6 @@ public class Murdoku {
             }
         }
 
-        // Comprobar si hay algún personaje en la misma columna
         for (int i = 0; i < TAM; i++) {
 
             if (tablero[i][columna] != '\0') {
@@ -224,7 +218,6 @@ public class Murdoku {
             }
         }
 
-        // No hay personajes en la fila ni en la columna
         return false;
     }
 
@@ -233,10 +226,8 @@ public class Murdoku {
 
         System.out.println("Personajes pendientes:");
 
-        // Recorrer el array de personajes
         for (int i = 0; i < nombres.length; i++) {
 
-            // Comprobar si el personaje no está colocado
             if (!colocados[i]) {
 
                 System.out.println(letras[i] + " - " + nombres[i]);
@@ -262,19 +253,14 @@ public class Murdoku {
         System.out.print("Introduce la letra del personaje que quieres eliminar: ");
         char letra = leerPersonaje();
 
-        // Recorrer las filas del tablero
         for (int fila = 0; fila < TAM; fila++) {
 
-            // Recorrer las columnas del tablero
             for (int columna = 0; columna < TAM; columna++) {
 
-                // Comprobar si encontramos al personaje
                 if (tablero[fila][columna] == letra) {
 
-                    // Eliminar el personaje del tablero
                     tablero[fila][columna] = '\0';
 
-                    // Actualizar el array de personajes colocados
                     for (int i = 0; i < letras.length; i++) {
 
                         if (letras[i] == letra) {
@@ -290,4 +276,38 @@ public class Murdoku {
 
         System.out.println("Error. El personaje no está colocado o no existe.");
     }
+
+    // Coloca un personaje en el tablero
+    public static void colocarPersonaje() {
+
+        System.out.print("Introduce la letra del personaje: ");
+        char letra = leerPersonaje();
+
+        System.out.print("Introduce la fila (1-7): ");
+        int fila = leerEntero() - 1;
+
+        System.out.print("Introduce la columna (1-7): ");
+        int columna = leerEntero() - 1;
+
+        if (validarMovimiento(letra, fila, columna)) {
+
+            // Colocar el personaje en el tablero
+            tablero[fila][columna] = letra;
+
+            // Actualizar el array de personajes colocados
+            for (int i = 0; i < letras.length; i++) {
+
+                if (letras[i] == letra) {
+                    colocados[i] = true;
+                }
+            }
+
+            System.out.println("Personaje colocado correctamente.");
+        }
+    }
+    // Método provisional hasta incorporar la parte del compañero
+public static boolean validarMovimiento(char letra, int fila, int columna) {
+
+    return false;
+}
 }
